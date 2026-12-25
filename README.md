@@ -1,3 +1,2 @@
 # Christmas-surprise
-just a wish from me 😋✨🌲🎄🎅🏻
-live-https://github.com/anirudhporwal5/Christmas-surprise.git
+just a wish from me 😋✨🌲🎄🎅🏻(https://anirudhporwal5.github.io/Christmas-surprise/)
