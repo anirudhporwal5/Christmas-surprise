@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>🎁 A Christmas surprise for you</title>
+<style>
+:root{--night:#14104a;--snow:#fff;--berry:#e8264f;--gold:#ffd23f;--mint:#3ee6a8}
+body{margin:0;min-height:100vh;background:linear-gradient(#0a0830,var(--night) 60%,#3b1d6e);color:var(--snow);font:17px/1.5 "Trebuchet MS",system-ui,sans-serif;text-align:center;overflow-x:hidden}
+body.candy{background:linear-gradient(#7a0b2e,#c4174a)}
+body.forest{background:linear-gradient(#032b22,#0d6b4a)}
+canvas{position:fixed;inset:0;pointer-events:none;z-index:5}
+main{max-width:460px;margin:auto;padding:24px 16px 80px}
+h1{font:700 clamp(2.3rem,11vw,3.6rem)/1.1 Georgia,serif;color:var(--gold);text-shadow:0 4px 0 var(--berry)}
+section{background:#ffffff1c;border:2px dashed #ffffff66;border-radius:22px;padding:14px;margin:20px 0}
+button,input,select,textarea{font:inherit;border-radius:30px;border:0;padding:11px 18px;margin:5px;box-sizing:border-box}
+input,select,textarea{width:92%;background:#fff;color:#222}
+textarea{border-radius:14px}
+button{background:var(--gold);color:#3a1600;font-weight:700;cursor:pointer}
+#gift{font-size:9rem;background:none;animation:shake 1.4s infinite}
+@keyframes shake{0%,60%,100%{transform:none}70%{transform:rotate(-12deg) scale(1.1)}80%{transform:rotate(12deg) scale(1.1)}}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+@keyframes fly{from{left:-30%}to{left:110%}}
+#sleigh{position:fixed;top:8%;font-size:2.4rem;white-space:nowrap;animation:fly 11s linear infinite;pointer-events:none}
+.drop{position:fixed;top:-60px;font-size:2rem;animation:fall 3s linear forwards;pointer-events:none;z-index:6}
+.boxes button{font-size:2.4rem;background:none}
+#santa{font-size:5rem;background:none}
+[hidden]{display:none!important}
+</style></head><body>
+<canvas id="c"></canvas>
+<main>
+<div id="start">
+ <h1>Psst… Santa left something for you</h1>
+ <input id="me" placeholder="Type your name" maxlength="24" aria-label="Your name">
+ <button id="gift" aria-label="Open the gift">🎁</button>
+ <p>Tap the gift to open it (sound on 🔊)</p>
+</div>
+
+<div id="party" hidden>
+ <div id="sleigh">🦌🦌🦌🛷🎅</div>
+ <h1 id="title"></h1>
+ <p id="msg"></p>
+ <p id="from"></p>
+ <p style="font-size:3rem;margin:0">🎄⛄🎄</p>
+ <button id="music">🔇 Stop music</button>
+ <button id="boom">🎆 More fireworks</button>
+
+ <section><h2>Santa's scanner</h2><p id="scan">Are you naughty or nice?</p><button id="scanBtn">Scan me</button></section>
+ <section class="boxes"><h2>Pick one mystery gift</h2><button>🎁</button><button>🎁</button><button>🎁</button><p id="prize"></p></section>
+ <section><h2>Will you send me a treat?</h2><button id="yes">Yes, of course</button><button id="no">No 😜</button><p id="treat"></p></section>
+ <section><h2>Poke Santa</h2><button id="santa">🎅</button><p id="poke">Go on, he's ticklish</p></section>
+
+ <section><h2>Make your own and send it</h2>
+  <input id="nFrom" placeholder="Your name" maxlength="24" aria-label="Your name">
+  <input id="nTo" placeholder="Friend's name (optional)" maxlength="24" aria-label="Friend's name">
+  <textarea id="nMsg" rows="3" maxlength="200" placeholder="Your wish (optional)" aria-label="Your wish"></textarea>
+  <select id="nTheme" aria-label="Theme"><option value="">Starry night</option><option value="candy">Candy red</option><option value="forest">Pine green</option></select>
+  <button id="share">Create my link</button>
+  <p id="out" style="word-break:break-all"></p>
+ </section>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id), q=new URLSearchParams(location.search);
+const pick=a=>a[Math.random()*a.length|0];
+document.body.className=['candy','forest'].includes(q.get('theme'))?q.get('theme'):'';
+if(q.get('to'))$('me').value=q.get('to');
+
+/* snow and fireworks */
+const c=$('c'),x=c.getContext('2d');let W,H,sparks=[];
+function size(){W=c.width=innerWidth;H=c.height=innerHeight}size();onresize=size;
+const flakes=Array.from({length:90},()=>({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*3}));
+function firework(px=Math.random()*W,py=H*(.1+Math.random()*.4)){const col=pick(['#ffd23f','#ff5c8a','#3ee6a8','#6ecbff','#fff']);
+ for(let i=0;i<60;i++){const a=i/60*6.28,s=1+Math.random()*4;sparks.push({x:px,y:py,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:60,col})}}
+(function draw(){x.clearRect(0,0,W,H);x.fillStyle='#fff';
+ for(const f of flakes){f.y+=f.r/2;f.x+=Math.sin(f.y/40)*.5;if(f.y>H)f.y=-5;x.beginPath();x.arc(f.x,f.y,f.r,0,7);x.fill()}
+ sparks=sparks.filter(p=>p.l-->0);
+ for(const p of sparks){p.x+=p.vx;p.y+=p.vy;p.vy+=.05;x.globalAlpha=p.l/60;x.fillStyle=p.col;x.fillRect(p.x,p.y,3,3)}
+ x.globalAlpha=1;requestAnimationFrame(draw)})();
+
+/* Jingle Bells (old public-domain tune), played by the browser */
+const notes={C:262,D:294,E:330,F:349,G:392};
+const tune="E E E- E E E- E G C D E-- F F F F F E E E D D E D- G-".split(' ');
+let ac,timer,i=0;
+function play(){const n=tune[i++%tune.length],len=.22*(1+(n.length-1)),o=ac.createOscillator(),g=ac.createGain();
+ o.type='triangle';o.frequency.value=notes[n[0]]*2;g.gain.setValueAtTime(.15,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+len);
+ o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+len);timer=setTimeout(play,len*1000+40)}
+function rain(list,n=30){for(let k=0;k<n;k++){const d=document.createElement('div');d.className='drop';d.textContent=pick(list);d.style.left=Math.random()*95+'vw';d.style.animationDelay=Math.random()+'s';document.body.append(d);setTimeout(()=>d.remove(),4500)}}
+
+$('gift').onclick=()=>{
+ const name=$('me').value.trim()||'my friend';
+ $('start').hidden=true;$('party').hidden=false;
+ $('title').textContent='Merryyy Christmas, '+name+'!';
+ $('from').textContent=q.get('from')?'With love from '+q.get('from')+' 💌':'Merryyy Christmas to all 💌';
+ const text=q.get('msg')||'May your plate be full of sweets, your phone full of battery and your year full of happy surprises. ✨';
+ let k=0;(function type(){$('msg').textContent=text.slice(0,++k);if(k<text.length)setTimeout(type,35)})();
+ $('nFrom').value=$('me').value;
+ ac=new (window.AudioContext||window.webkitAudioContext)();play();
+ rain(['🎄','🎁','⭐','🍬','❄️','🎉']);for(let k=0;k<6;k++)setTimeout(firework,k*400);
+ setInterval(firework,2500);
+};
+$('music').onclick=e=>{if(timer){clearTimeout(timer);timer=0;e.target.textContent='🔊 Play music'}else{play();e.target.textContent='🔇 Stop music'}};
+$('boom').onclick=()=>{for(let k=0;k<8;k++)setTimeout(firework,k*150)};
+$('scanBtn').onclick=()=>{$('scan').textContent='Scanning your browser history… 👀';setTimeout(()=>$('scan').textContent=pick(['99% naughty, 1% nice. Santa is worried 😳','Nice! But only because nobody saw that one thing 🤫','Too cute for the naughty list 😇','Error: too much drama detected 💅','Verdict: you owe your cousins chocolate 🍫']),1800)};
+document.querySelectorAll('.boxes button').forEach(b=>b.onclick=()=>{b.textContent=pick(['🍫','🧦','🥔','👑','🐧']);
+ $('prize').textContent={'🍫':'Chocolate! Share it, no cheating.','🧦':'Socks. The classic.','🥔':'A potato. Santa is on a budget.','👑':'You are family royalty today.','🐧':'A pet penguin. Good luck.'}[b.textContent]});
+let runs=0;$('no').onclick=$('no').onpointerenter=()=>{runs++;$('no').style.transform=`translate(${Math.random()*160-80}px,${Math.random()*80-40}px)`;if(runs>4){$('no').hidden=true;$('treat').textContent='"No" ran away. Only one answer left 😌'}};
+$('yes').onclick=()=>{$('treat').textContent='Promise recorded. Screenshot taken 📸';rain(['🍫','🍬','🍭'])};
+let pokes=0;$('santa').onclick=()=>{$('poke').textContent=['Ho ho ho!','Hehe, stop it!','My beard! 😤','You are on the list now 📝','Fine, take everything 🎁'][pokes%5];if(++pokes%5==0)rain(['🎁','💰','🧸'],45);else rain(['😂','🤶'],6)};
+
+$('share').onclick=async()=>{
+ if(!/^https?:/.test(location.protocol)){$('out').textContent='Links work once this page is live on GitHub Pages.';return}
+ const p=new URLSearchParams();
+ for(const [k,id] of [['from','nFrom'],['to','nTo'],['msg','nMsg'],['theme','nTheme']])if($(id).value.trim())p.set(k,$(id).value.trim());
+ const url=location.origin+location.pathname+'?'+p;
+ $('out').textContent=url;
+ try{if(navigator.share)await navigator.share({title:'A Christmas surprise 🎁',url});else{await navigator.clipboard.writeText(url);$('out').textContent='Link copied: '+url}}catch(e){}
+};
+</script></body></html>
